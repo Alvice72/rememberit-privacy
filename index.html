@@ -4,7 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rememberit - Privacy Policy</title>
+
   <style>
+    html {
+      scroll-behavior: auto;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
       line-height: 1.6;
@@ -77,17 +82,16 @@
   <h1>Rememberit - Privacy Policy</h1>
   <div class="date">Last updated: April 25, 2026</div>
 
-  <div class="language-menu">
-    <button onclick="showLanguage('it')">Italiano</button>
-    <button onclick="showLanguage('en')">English</button>
-    <button onclick="showLanguage('fr')">Français</button>
-    <button onclick="showLanguage('es')">Español</button>
-    <button onclick="showLanguage('de')">Deutsch</button>
+  <div class="language-menu" id="top">
+    <button onclick="showLanguage('it', true)">Italiano</button>
+    <button onclick="showLanguage('en', true)">English</button>
+    <button onclick="showLanguage('fr', true)">Français</button>
+    <button onclick="showLanguage('es', true)">Español</button>
+    <button onclick="showLanguage('de', true)">Deutsch</button>
   </div>
 
   <section id="it">
     <h2>Informativa sulla privacy di Rememberit</h2>
-
     <p>Rememberit è un’app pensata per creare, organizzare e gestire note personali direttamente sul dispositivo dell’utente.</p>
 
     <h3>Dati raccolti</h3>
@@ -123,7 +127,6 @@
 
   <section id="en">
     <h2>Rememberit Privacy Policy</h2>
-
     <p>Rememberit is designed to create, organize and manage personal notes directly on the user’s device.</p>
 
     <h3>Data collected</h3>
@@ -159,7 +162,6 @@
 
   <section id="fr">
     <h2>Politique de confidentialité de Rememberit</h2>
-
     <p>Rememberit est une application conçue pour créer, organiser et gérer des notes personnelles directement sur l’appareil de l’utilisateur.</p>
 
     <h3>Données collectées</h3>
@@ -195,7 +197,6 @@
 
   <section id="es">
     <h2>Política de privacidad de Rememberit</h2>
-
     <p>Rememberit es una aplicación diseñada para crear, organizar y gestionar notas personales directamente en el dispositivo del usuario.</p>
 
     <h3>Datos recopilados</h3>
@@ -231,7 +232,6 @@
 
   <section id="de">
     <h2>Datenschutzerklärung von Rememberit</h2>
-
     <p>Rememberit ist eine App zum Erstellen, Organisieren und Verwalten persönlicher Notizen direkt auf dem Gerät des Nutzers.</p>
 
     <h3>Erhobene Daten</h3>
@@ -270,9 +270,42 @@
   </footer>
 
   <script>
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+
     const supportedLanguages = ["it", "en", "fr", "es", "de"];
 
-    function showLanguage(lang) {
+    function resetScrollToLanguageTop(lang) {
+      const topMenu = document.getElementById("top");
+      const selectedSection = document.getElementById(lang);
+
+      function doScroll() {
+        window.scrollTo(0, 0);
+
+        if (topMenu) {
+          topMenu.scrollIntoView({
+            behavior: "auto",
+            block: "start"
+          });
+        }
+
+        if (selectedSection) {
+          const y = selectedSection.getBoundingClientRect().top + window.pageYOffset - 10;
+          window.scrollTo(0, y);
+        }
+      }
+
+      doScroll();
+      requestAnimationFrame(doScroll);
+      setTimeout(doScroll, 50);
+      setTimeout(doScroll, 150);
+      setTimeout(doScroll, 300);
+    }
+
+    function showLanguage(lang, manualClick = false) {
+      const finalLang = supportedLanguages.includes(lang) ? lang : "it";
+
       supportedLanguages.forEach(code => {
         const section = document.getElementById(code);
         if (section) {
@@ -280,14 +313,16 @@
         }
       });
 
-      const selectedSection = document.getElementById(lang);
+      const selectedSection = document.getElementById(finalLang);
       if (selectedSection) {
         selectedSection.classList.add("active");
-        document.documentElement.lang = lang;
+        document.documentElement.lang = finalLang;
       } else {
         document.getElementById("it").classList.add("active");
         document.documentElement.lang = "it";
       }
+
+      resetScrollToLanguageTop(finalLang);
     }
 
     function detectLanguage() {
@@ -310,16 +345,19 @@
       const detectedLanguage = detectLanguage();
       showLanguage(detectedLanguage);
     });
-  </script>
-<script>
-  if ('scrollRestoration' in history) {
-    history.scrollRestoration = 'manual';
-  }
 
-  window.addEventListener("load", function () {
-    window.scrollTo(0, 0);
-  });
-</script>
+    window.addEventListener("load", function () {
+      const activeSection = document.querySelector("section.active");
+      const activeLang = activeSection ? activeSection.id : detectLanguage();
+      resetScrollToLanguageTop(activeLang);
+    });
+
+    window.addEventListener("pageshow", function () {
+      const activeSection = document.querySelector("section.active");
+      const activeLang = activeSection ? activeSection.id : detectLanguage();
+      resetScrollToLanguageTop(activeLang);
+    });
+  </script>
 
 </body>
 </html>
